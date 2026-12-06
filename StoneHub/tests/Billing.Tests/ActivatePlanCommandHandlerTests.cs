@@ -15,6 +15,7 @@ public sealed class ActivatePlanCommandHandlerTests
 
     private readonly InMemoryBillingStore _store = new();
     private readonly FakePaymentGateway _gateway = new();
+    private readonly FakeBillingDirectory _users = new();
 
     [Fact]
     public async Task Handle_WhenGatewayRenewing_CancelsAtGatewayNow_ThenActivatesWithoutRenewal()
@@ -68,7 +69,36 @@ public sealed class ActivatePlanCommandHandlerTests
         Assert.Empty(_gateway.CancelledImmediately);
     }
 
+    // Sellers registered before Billing existed have no row; an admin must still be able to
+    // grant them a plan (launch grace for existing sellers).
+    [Theory]
+    [InlineData("Seller")]
+    [InlineData("Wholesaler")]
+    public async Task Handle_OwnerWithoutRow_CreatesAndActivates(string role)
+    {
+        var userId = _users.AddUser(role);
+
+        var result = await HandleAsync(userId);
+
+        Assert.True(result.IsSuccess);
+        var subscription = await _store.GetByUserIdAsync(userId);
+        Assert.NotNull(subscription);
+        Assert.True(subscription.IsPremiumActive);
+        Assert.Equal(AdminExpiry, subscription.ExpiryDate);
+    }
+
+    [Fact]
+    public async Task Handle_BuyerWithoutRow_ReturnsNotFound_AndCreatesNothing()
+    {
+        var userId = _users.AddUser("Buyer");
+
+        var result = await HandleAsync(userId);
+
+        Assert.Equal(SharedKernel.ErrorType.NotFound, result.ErrorType);
+        Assert.Null(await _store.GetByUserIdAsync(userId));
+    }
+
     private Task<SharedKernel.Result> HandleAsync(Guid userId) =>
-        new ActivatePlanCommandHandler(_gateway, _store)
+        new ActivatePlanCommandHandler(_gateway, _store, _users)
             .Handle(new ActivatePlanCommand(userId, SubscriptionPlan.Premium, AdminExpiry, "annual, paid offline"), CancellationToken.None);
 }
