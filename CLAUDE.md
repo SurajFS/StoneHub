@@ -57,7 +57,15 @@ table access).
 | Requirement | Buyer requirements, seller quotations/offers | planned |
 | Trust | Reviews, ratings, seller verification, fake-listing reports | planned |
 | Admin | Cross-module moderation views | planned |
-| Billing (stub) | Interfaces only — subscriptions/featured listings wired in later | planned |
+| Billing | Free / Basic / Premium plans, Razorpay recurring payments, plan checks | built — **paused since 2026-12-24**, see below |
+| Advertising | Promoted (Sponsored) listings for Premium owners | built — **paused since 2026-12-24**, see below |
+| Notifications | Device tokens and push notifications for new chat messages | built |
+
+> **Subscriptions are paused** (payment KYC pending). `/api/v1/billing` and `/api/v1/advertising`
+> are commented out (404), and `UnrestrictedPlanEntitlements` lets every owner list, chat and answer
+> inquiries for free. The modules, tables, migrations and tests stay, so don't delete them as dead
+> code. Every spot to restore is marked `SUBSCRIPTIONS PAUSED`, including the smoke check in
+> `deploy/deploy.sh`. Steps: `../task.md` → "Resume here".
 
 Each module = **Domain** (entities, VOs, events, repo interfaces) + **Application**
 (CQRS handlers, validators, DTOs, service interfaces) + **Infrastructure** (EF Core
@@ -112,7 +120,7 @@ dotnet ef database update       --project src/Modules/<Module>/<Module>.Infrastr
 - **Listing / Product** — a slab/material offered by a seller
 - **Requirement** — a buyer-posted need; sellers respond with **Quotations**
 - **Verification** — seller trust badge (Trust module)
-- **Featured listing** — a Billing-gated promotion (stubbed today)
+- **Sponsored listing** — a promoted listing, a Premium feature (Advertising module; paused)
 
 ---
 
