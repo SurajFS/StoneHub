@@ -33,7 +33,9 @@ public static class BillingModuleExtensions
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IProcessedPaymentEventRepository, ProcessedPaymentEventRepository>();
         services.AddScoped<IBillingQueryService, BillingQueryService>();
-        services.AddScoped<IPlanEntitlements, PlanEntitlements>();
+        // SUBSCRIPTIONS PAUSED (2026-12-24, payment KYC pending): every owner feature is free. To restore, swap these two lines.
+        // services.AddScoped<IPlanEntitlements, PlanEntitlements>();
+        services.AddSingleton<IPlanEntitlements, UnrestrictedPlanEntitlements>();
         services.AddScoped<IPlanPricing, PlanPricing>();
         services.Configure<PlanPricingSettings>(configuration.GetSection(PlanPricingSettings.SectionName));
 
@@ -53,7 +55,8 @@ public static class BillingModuleExtensions
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(IBillingQueryService).Assembly));
         services.AddValidatorsFromAssembly(typeof(IBillingQueryService).Assembly);
 
-        services.AddHostedService<SubscriptionExpirySweepService>();
+        // SUBSCRIPTIONS PAUSED (2026-12-24, payment KYC pending): nothing to expire while plans are off.
+        // services.AddHostedService<SubscriptionExpirySweepService>();
 
         return services;
     }

@@ -114,9 +114,11 @@ log "Smoke-checking $DEPLOY_PUBLIC_URL"
 deadline=$((SECONDS + SMOKE_TIMEOUT_SECONDS))
 healthy=0
 while (( SECONDS < deadline )); do
-  # Public endpoint must answer 200; an auth-only endpoint from the newest module must
-  # answer 401 (exists, needs a token) rather than 404 (old build still running).
-  if [[ "$(status_of /api/v1/categories)" == "200" && "$(status_of /api/v1/billing/me)" == "401" ]]; then
+  # Public endpoint must answer 200, and an auth-only one 401 (exists, needs a token).
+  # SUBSCRIPTIONS PAUSED (2026-12-24, payment KYC pending): /billing/me is 404 while plans are off, which
+  # would roll back every deploy, so /auth/me is checked instead. To restore, swap the lines.
+  # if [[ "$(status_of /api/v1/categories)" == "200" && "$(status_of /api/v1/billing/me)" == "401" ]]; then
+  if [[ "$(status_of /api/v1/categories)" == "200" && "$(status_of /api/v1/auth/me)" == "401" ]]; then
     healthy=1
     break
   fi
