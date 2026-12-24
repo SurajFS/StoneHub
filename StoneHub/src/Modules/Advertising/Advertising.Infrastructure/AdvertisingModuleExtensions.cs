@@ -6,6 +6,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SharedKernel;
 using SharedKernel.Infrastructure;
 
 namespace Advertising.Infrastructure;
@@ -24,6 +25,7 @@ public static class AdvertisingModuleExtensions
 
         services.AddScoped<ICampaignRepository, CampaignRepository>();
         services.AddScoped<ICampaignQueryService, CampaignQueryService>();
+        services.AddScoped<IUserDataEraser, AdvertisingUserDataEraser>();
 
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ICampaignQueryService).Assembly));
         services.AddValidatorsFromAssembly(typeof(ICampaignQueryService).Assembly);

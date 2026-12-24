@@ -29,11 +29,12 @@ likely candidate if load ever demands it) without rewriting the rest.
 | Messaging | In-app **poll-based** chat (Buyer↔Seller, Seller↔Wholesaler) | **built** — *reinstated, see Descoped note* |
 | Locations | Address reference data (countries, ISO 3166-2 states, districts, PIN → locality) from the bundled India Post directory; Identity will validate profile addresses against it (B2) | **built** (B1, 2026-10-11) |
 | Requirement | Buyer-posted requirements, seller quotations/offers | planned |
-| Trust | Reviews, ratings, seller verification badge, fake-listing reports | planned |
+| Trust | Reviews, ratings, seller verification badge | planned |
 | Admin | Cross-module moderation views (users, products, reviews, reports, premium listings) | planned |
 | Billing | Free / Basic / Premium plans, Razorpay recurring payments, plan checks (`IPlanEntitlements`) | **built** — *paused 2026-12-24, payment KYC pending* |
 | Advertising | Promoted (Sponsored) listings for Premium owners | **built** — *paused with Billing* |
 | Notifications | Device tokens and push notifications for new chat messages | **built** |
+| Moderation | Reports about listings and users (admin queue, API only), user blocks (`IBlockList`) | **built** |
 
 Each module = Domain + Application (CQRS via MediatR) + Infrastructure slice.
 Cross-module communication happens via domain events or a published application interface

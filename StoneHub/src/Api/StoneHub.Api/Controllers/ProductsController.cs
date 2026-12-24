@@ -36,7 +36,7 @@ public sealed class ProductsController(IMediator mediator) : ControllerBase
         var filter = new ProductSearchFilter(
             categoryId, subcategoryId, keyword, sellerName, location, VisibleOwnerType,
             minPrice, maxPrice, inStockOnly, maxMoq, sortBy, page, pageSize, sellerId);
-        var results = await mediator.Send(new SearchProductsQuery(filter), ct);
+        var results = await mediator.Send(new SearchProductsQuery(filter, CallerSellerId), ct);
         return Ok(results);
     }
 
@@ -44,7 +44,7 @@ public sealed class ProductsController(IMediator mediator) : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ProductDto>> GetById(Guid id, CancellationToken ct)
     {
-        var product = await mediator.Send(new GetProductByIdQuery(id), ct);
+        var product = await mediator.Send(new GetProductByIdQuery(id, CallerSellerId), ct);
         if (product is null)
             return NotFound();
 

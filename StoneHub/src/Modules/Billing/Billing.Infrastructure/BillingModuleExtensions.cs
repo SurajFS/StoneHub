@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using SharedKernel;
 using SharedKernel.Infrastructure;
 
 namespace Billing.Infrastructure;
@@ -33,6 +34,7 @@ public static class BillingModuleExtensions
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IProcessedPaymentEventRepository, ProcessedPaymentEventRepository>();
         services.AddScoped<IBillingQueryService, BillingQueryService>();
+        services.AddScoped<IUserDataEraser, BillingUserDataEraser>();
         // SUBSCRIPTIONS PAUSED (2026-12-24, payment KYC pending): every owner feature is free. To restore, swap these two lines.
         // services.AddScoped<IPlanEntitlements, PlanEntitlements>();
         services.AddSingleton<IPlanEntitlements, UnrestrictedPlanEntitlements>();

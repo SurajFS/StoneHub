@@ -3,6 +3,7 @@ using Catalog.Application;
 using Identity.Application;
 using MediatR;
 using Messaging.Domain;
+using Moderation.Domain;
 using SharedKernel;
 
 namespace Messaging.Application;
@@ -11,7 +12,8 @@ public sealed class StartConversationCommandHandler(
     IConversationRepository conversations,
     IProductLookup productLookup,
     IUserDirectory userDirectory,
-    IPlanEntitlements entitlements) : IRequestHandler<StartConversationCommand, Result<Guid>>
+    IPlanEntitlements entitlements,
+    IBlockList blockList) : IRequestHandler<StartConversationCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(StartConversationCommand request, CancellationToken ct)
     {
@@ -35,6 +37,9 @@ public sealed class StartConversationCommandHandler(
 
         if (!ChatPolicy.CanConverse(caller.Role, owner.Role))
             return Result.Forbidden<Guid>("Chat isn't available between these accounts.");
+
+        if (await blockList.IsBlockedBetweenAsync(caller.UserId, owner.UserId, ct))
+            return Result.Forbidden<Guid>(ChatMessages.Blocked);
 
         // Idempotent: one thread per pair, regardless of who opens it or from which listing.
         var existing = await conversations.GetByParticipantsAsync(caller.UserId, owner.UserId, ct);

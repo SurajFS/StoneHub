@@ -34,6 +34,8 @@
     <ProjectReference Include="..\..\Modules\Notifications\Notifications.Application\Notifications.Application.csproj" />
     <ProjectReference Include="..\..\Modules\Locations\Locations.Infrastructure\Locations.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Locations\Locations.Application\Locations.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Moderation\Moderation.Infrastructure\Moderation.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Moderation\Moderation.Application\Moderation.Application.csproj" />
   </ItemGroup>
 
 </Project>

@@ -4,4 +4,4 @@ using SharedKernel;
 
 namespace Catalog.Application.Products;
 
-public sealed record SearchProductsQuery(ProductSearchFilter Filter) : IRequest<PagedResult<ProductDto>>;
+public sealed record SearchProductsQuery(ProductSearchFilter Filter, Guid CallerId) : IRequest<PagedResult<ProductDto>>;

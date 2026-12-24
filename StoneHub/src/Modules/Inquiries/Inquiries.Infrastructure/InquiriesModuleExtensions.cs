@@ -6,6 +6,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SharedKernel;
 using SharedKernel.Infrastructure;
 
 namespace Inquiries.Infrastructure;
@@ -24,6 +25,7 @@ public static class InquiriesModuleExtensions
 
         services.AddScoped<IInquiryRepository, InquiryRepository>();
         services.AddScoped<IInquiryQueryService, InquiryQueryService>();
+        services.AddScoped<IUserDataEraser, InquiriesUserDataEraser>();
 
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(IInquiryQueryService).Assembly));
         services.AddValidatorsFromAssembly(typeof(IInquiryQueryService).Assembly);

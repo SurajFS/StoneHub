@@ -28,6 +28,8 @@ public sealed class InMemoryBillingStore : ISubscriptionRepository, IProcessedPa
 
     public void Add(Subscription subscription) => _subscriptions.Add(subscription);
 
+    public void Remove(Subscription subscription) => _subscriptions.Remove(subscription);
+
     public Task<bool> ExistsAsync(string eventId, CancellationToken ct = default) =>
         Task.FromResult(_savedEvents.Any(x => x.Id == eventId));
 

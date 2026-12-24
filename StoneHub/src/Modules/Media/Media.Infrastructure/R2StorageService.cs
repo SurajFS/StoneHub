@@ -51,6 +51,14 @@ public sealed class R2StorageService : IStorageService
         return await _client.GetPreSignedURLAsync(request);
     }
 
+    public async Task DeleteAsync(string key, CancellationToken ct = default)
+    {
+        if (_client is null)
+            throw new InvalidOperationException("R2 storage is not configured.");
+
+        await _client.DeleteObjectAsync(_settings.Bucket, key, ct);
+    }
+
     public string GetPublicUrl(string key)
     {
         var baseUrl = string.IsNullOrWhiteSpace(_settings.PublicBaseUrl) ? _settings.Endpoint : _settings.PublicBaseUrl;

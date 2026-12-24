@@ -15,4 +15,6 @@ public sealed record ProductSearchFilter(
     int Page = 1,
     int PageSize = 20,
     // Exact owner match for a seller's storefront. Trailing + optional so positional callers are unaffected.
-    Guid? SellerId = null);
+    Guid? SellerId = null,
+    // Owners the caller has blocked or been blocked by. Filled in by the search handler, never by a client.
+    IReadOnlyList<Guid>? ExcludedSellerIds = null);

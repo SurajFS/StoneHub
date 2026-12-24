@@ -9,6 +9,7 @@ using Media.Infrastructure;
 using MediatR;
 using Messaging.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Moderation.Infrastructure;
 using Notifications.Infrastructure;
 using SharedKernel;
 using StoneHub.Api;
@@ -34,7 +35,8 @@ builder.Services
     .AddBillingModule(builder.Configuration)
     .AddAdvertisingModule(builder.Configuration)
     .AddNotificationsModule(builder.Configuration)
-    .AddLocationsModule(builder.Configuration);
+    .AddLocationsModule(builder.Configuration)
+    .AddModerationModule(builder.Configuration);
 
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 builder.Services.AddApiRateLimiting(builder.Configuration);
@@ -59,6 +61,7 @@ if (app.Environment.IsDevelopment())
     await migrationScope.ServiceProvider.GetRequiredService<AdvertisingDbContext>().Database.MigrateAsync();
     await migrationScope.ServiceProvider.GetRequiredService<NotificationsDbContext>().Database.MigrateAsync();
     await migrationScope.ServiceProvider.GetRequiredService<LocationsDbContext>().Database.MigrateAsync();
+    await migrationScope.ServiceProvider.GetRequiredService<ModerationDbContext>().Database.MigrateAsync();
 }
 
 app.UseHttpsRedirection();

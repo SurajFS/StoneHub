@@ -60,6 +60,9 @@ public sealed class ProductQueryService(CatalogDbContext dbContext) : IProductQu
         if (filter.SellerId is Guid sellerId)
             query = query.Where(p => p.SellerId == sellerId);
 
+        if (filter.ExcludedSellerIds is { Count: > 0 } excluded)
+            query = query.Where(p => !excluded.Contains(p.SellerId));
+
         if (!string.IsNullOrWhiteSpace(filter.SellerName))
             query = query.Where(p =>
                 p.SellerName != null && EF.Functions.ILike(p.SellerName, $"%{filter.SellerName.Trim()}%"));

@@ -35,8 +35,22 @@ public sealed class CreateListingPlanGateTests
         Assert.Equal(1, products.SaveCount);
     }
 
-    private static CreateProductListingCommandHandler Handler(FakeProductRepository products, bool canUseOwnerFeatures) =>
-        new(products, new FakeCategoryRepository(TopLevel), new NoSellerDirectory(), new FixedEntitlements(canUseOwnerFeatures));
+    // An access token outlives a deleted account by up to an hour.
+    [Fact]
+    public async Task DeletedSeller_CannotCreateListing()
+    {
+        var products = new FakeProductRepository();
+
+        var result = await Handler(products, canUseOwnerFeatures: true, hasProfile: false)
+            .Handle(Command(Guid.NewGuid()), CancellationToken.None);
+
+        Assert.Equal(ErrorType.NotFound, result.ErrorType);
+        Assert.Equal(0, products.SaveCount);
+    }
+
+    private static CreateProductListingCommandHandler Handler(
+        FakeProductRepository products, bool canUseOwnerFeatures, bool hasProfile = true) =>
+        new(products, new FakeCategoryRepository(TopLevel), new FixedSellerDirectory(hasProfile), new FixedEntitlements(canUseOwnerFeatures));
 
     private static CreateProductListingCommand Command(Guid sellerId) =>
         new(sellerId, "Seller", "Makrana white", TopLevel.Id, null, null, null, null, null, "Slab", [],
@@ -47,9 +61,9 @@ public sealed class CreateListingPlanGateTests
         public Task<bool> CanUseOwnerFeaturesAsync(Guid userId, CancellationToken ct = default) => Task.FromResult(allowed);
     }
 
-    private sealed class NoSellerDirectory : ISellerDirectory
+    private sealed class FixedSellerDirectory(bool hasProfile) : ISellerDirectory
     {
         public Task<SellerDirectoryEntry?> GetByUserIdAsync(Guid userId, CancellationToken ct = default) =>
-            Task.FromResult<SellerDirectoryEntry?>(null);
+            Task.FromResult(hasProfile ? new SellerDirectoryEntry("Ramesh Marbles", "Kishangarh") : null);
     }
 }

@@ -17,7 +17,7 @@ public sealed class ChatPlanGateTests
     {
         var (buyer, seller, listing) = BuyerAndSeller();
 
-        var result = await new StartConversationCommandHandler(_store, _directory, _directory, new FakeEntitlements(seller))
+        var result = await new StartConversationCommandHandler(_store, _directory, _directory, new FakeEntitlements(seller), new FakeBlockList())
             .Handle(new StartConversationCommand(buyer, listing), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -30,7 +30,7 @@ public sealed class ChatPlanGateTests
         var wholesaler = _directory.AddUser("Wholesaler");
         var listing = _directory.AddListing(wholesaler);
 
-        var result = await new StartConversationCommandHandler(_store, _directory, _directory, new FakeEntitlements(seller))
+        var result = await new StartConversationCommandHandler(_store, _directory, _directory, new FakeEntitlements(seller), new FakeBlockList())
             .Handle(new StartConversationCommand(seller, listing), CancellationToken.None);
 
         Assert.Equal(ErrorType.PaymentRequired, result.ErrorType);
@@ -81,9 +81,9 @@ public sealed class ChatPlanGateTests
         var (buyer, seller, conversation) = Conversation();
         await Send(conversation, buyer, new FakeEntitlements());
 
-        var locked = await new GetConversationsQueryHandler(_store, new FakeEntitlements(seller))
+        var locked = await new GetConversationsQueryHandler(_store, new FakeEntitlements(seller), new FakeBlockList())
             .Handle(new GetConversationsQuery(seller), CancellationToken.None);
-        var buyerView = await new GetConversationsQueryHandler(_store, new FakeEntitlements(seller))
+        var buyerView = await new GetConversationsQueryHandler(_store, new FakeEntitlements(seller), new FakeBlockList())
             .Handle(new GetConversationsQuery(buyer), CancellationToken.None);
 
         var row = Assert.Single(locked);
@@ -95,7 +95,7 @@ public sealed class ChatPlanGateTests
     }
 
     private Task<Result<Application.Dtos.MessageDto>> Send(Guid conversationId, Guid senderId, FakeEntitlements entitlements) =>
-        new SendMessageCommandHandler(_store, _store, entitlements)
+        new SendMessageCommandHandler(_store, _store, entitlements, new FakeBlockList())
             .Handle(new SendMessageCommand(conversationId, senderId, MessageKind.Text, "Hello, is this available?", null), CancellationToken.None);
 
     private (Guid Buyer, Guid Seller, Guid Listing) BuyerAndSeller()

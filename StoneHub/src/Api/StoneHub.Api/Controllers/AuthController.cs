@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Identity.Application.Account;
 using Identity.Application.Admin;
 using Identity.Application.Auth;
 using Identity.Application.Buyers;
@@ -127,6 +128,15 @@ public sealed class AuthController(IMediator mediator, IConfiguration configurat
         return result.ToActionResult();
     }
 
+    // Permanent. POST rather than DELETE because it carries the password in its body.
+    [Authorize]
+    [HttpPost("me/delete")]
+    public async Task<IActionResult> DeleteMe(DeleteAccountRequest request, CancellationToken ct)
+    {
+        var result = await mediator.Send(new DeleteAccountCommand(CallerUserId, request.Password), ct);
+        return result.IsSuccess ? NoContent() : result.ToActionResult();
+    }
+
     // One-off after the structured-address deploy: attaches an Address to legacy profiles whose
     // free-text city/state exactly matches a district. Safe to re-run; returns matched/unmatched.
     [Authorize(Roles = "Admin")]
@@ -184,6 +194,8 @@ public sealed record UpdateProfileRequest(
     string? Phone,
     string? WhatsAppNumber,
     string? AvatarUrl);
+
+public sealed record DeleteAccountRequest(string Password);
 
 public sealed record LoginRequest(string Email, string Password);
 

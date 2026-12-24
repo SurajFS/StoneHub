@@ -42,8 +42,9 @@ public sealed class CreateProductListingCommandHandler(
 
         // Denormalize the owner's display name + location for search and cards.
         var seller = await sellerDirectory.GetByUserIdAsync(request.SellerId, ct);
-        if (seller is not null)
-            product.SetSellerInfo(seller.Name, seller.Location);
+        if (seller is null)
+            return Result.NotFound<Guid>("Your profile was not found."); // e.g. just deleted on another device
+        product.SetSellerInfo(seller.Name, seller.Location);
 
         foreach (var url in request.PhotoUrls)
             product.AddMedia(ProductMedia.Create(url, MediaType.Photo));

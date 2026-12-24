@@ -58,6 +58,9 @@ public sealed class Subscription : AggregateRoot<Guid>
 
     public bool IsPremiumActive => Plan == SubscriptionPlan.Premium && Status == SubscriptionStatus.Active;
 
+    // Ever on a paid plan, through the gateway or by an admin for an offline payment.
+    public bool HasPaymentHistory => HasEverPaid || ExpiryDate is not null || Status != SubscriptionStatus.Active || Plan != SubscriptionPlan.Free;
+
     // A new checkout would overlap a period the gateway is still going to charge for, so it waits
     // until renewal is stopped. Once stopped, the owner may subscribe to either plan straight away.
     public bool CanStartCheckout => !IsPaidActive || !WillRenew;
