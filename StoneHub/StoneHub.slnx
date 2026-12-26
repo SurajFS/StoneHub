@@ -70,5 +70,6 @@
     <Project Path="tests/Moderation.Tests/Moderation.Tests.csproj" />
     <Project Path="tests/Notifications.Tests/Notifications.Tests.csproj" />
     <Project Path="tests/SharedKernel.Tests/SharedKernel.Tests.csproj" />
+    <Project Path="tests/StoneHub.Api.Tests/StoneHub.Api.Tests.csproj" />
   </Folder>
 </Solution>

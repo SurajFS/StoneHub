@@ -83,8 +83,15 @@ public sealed class AuthController(IMediator mediator, IConfiguration configurat
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginRequest request, CancellationToken ct)
+    public async Task<IActionResult> Login(
+        LoginRequest request, [FromServices] LoginAttemptLimiter attempts, CancellationToken ct)
     {
+        if (!attempts.TryAcquire(request.Email, HttpContext.Connection.RemoteIpAddress?.ToString()))
+            return Problem(
+                statusCode: StatusCodes.Status429TooManyRequests,
+                title: "Too many requests.",
+                detail: "Too many attempts. Try again in 15 minutes.");
+
         var result = await mediator.Send(new LoginCommand(request.Email, request.Password), ct);
         return result.ToActionResult();
     }
