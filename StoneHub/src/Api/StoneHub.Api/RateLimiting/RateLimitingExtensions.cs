@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
 
@@ -23,6 +24,17 @@ public static class RateLimitingExtensions
                     {
                         PermitLimit = settings.PaymentWebhook.PermitLimit,
                         Window = TimeSpan.FromSeconds(settings.PaymentWebhook.WindowSeconds),
+                        QueueLimit = 0
+                    }));
+            options.AddPolicy(RateLimitPolicies.AccountDeletion, context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                        ?? context.Connection.RemoteIpAddress?.ToString()
+                        ?? UnknownClient,
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = settings.AccountDeletion.PermitLimit,
+                        Window = TimeSpan.FromSeconds(settings.AccountDeletion.WindowSeconds),
                         QueueLimit = 0
                     }));
         });

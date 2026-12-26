@@ -10,6 +10,8 @@ using Identity.Domain;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using StoneHub.Api.RateLimiting;
 
 namespace StoneHub.Api.Controllers;
 
@@ -130,6 +132,7 @@ public sealed class AuthController(IMediator mediator, IConfiguration configurat
 
     // Permanent. POST rather than DELETE because it carries the password in its body.
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.AccountDeletion)]
     [HttpPost("me/delete")]
     public async Task<IActionResult> DeleteMe(DeleteAccountRequest request, CancellationToken ct)
     {

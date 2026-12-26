@@ -6,6 +6,9 @@ public sealed class RateLimitingSettings
     public const string SectionName = "RateLimiting";
 
     public FixedWindowSettings PaymentWebhook { get; set; } = new();
+
+    // Every attempt counts, right or wrong. Enough for a few typos, too few to guess a password.
+    public FixedWindowSettings AccountDeletion { get; set; } = new() { PermitLimit = 5, WindowSeconds = 900 };
 }
 
 public sealed class FixedWindowSettings
