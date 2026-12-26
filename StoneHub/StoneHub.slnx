@@ -53,6 +53,11 @@
     <Project Path="src/Modules/Locations/Locations.Application/Locations.Application.csproj" />
     <Project Path="src/Modules/Locations/Locations.Infrastructure/Locations.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Moderation/">
+    <Project Path="src/Modules/Moderation/Moderation.Domain/Moderation.Domain.csproj" />
+    <Project Path="src/Modules/Moderation/Moderation.Application/Moderation.Application.csproj" />
+    <Project Path="src/Modules/Moderation/Moderation.Infrastructure/Moderation.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Advertising.Tests/Advertising.Tests.csproj" />
     <Project Path="tests/Billing.Tests/Billing.Tests.csproj" />
@@ -62,7 +67,9 @@
     <Project Path="tests/Locations.Tests/Locations.Tests.csproj" />
     <Project Path="tests/Media.Tests/Media.Tests.csproj" />
     <Project Path="tests/Messaging.Tests/Messaging.Tests.csproj" />
+    <Project Path="tests/Moderation.Tests/Moderation.Tests.csproj" />
     <Project Path="tests/Notifications.Tests/Notifications.Tests.csproj" />
     <Project Path="tests/SharedKernel.Tests/SharedKernel.Tests.csproj" />
+    <Project Path="tests/StoneHub.Api.Tests/StoneHub.Api.Tests.csproj" />
   </Folder>
 </Solution>

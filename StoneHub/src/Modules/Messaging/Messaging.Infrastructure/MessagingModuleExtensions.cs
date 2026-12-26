@@ -6,6 +6,7 @@ using Messaging.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SharedKernel;
 using SharedKernel.Infrastructure;
 
 namespace Messaging.Infrastructure;
@@ -25,6 +26,7 @@ public static class MessagingModuleExtensions
         services.AddScoped<IConversationRepository, ConversationRepository>();
         services.AddScoped<IMessageRepository, MessageRepository>();
         services.AddScoped<IMessagingQueryService, MessagingQueryService>();
+        services.AddScoped<IUserDataEraser, MessagingUserDataEraser>();
 
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(IMessagingQueryService).Assembly));
         services.AddValidatorsFromAssembly(typeof(IMessagingQueryService).Assembly);

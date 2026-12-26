@@ -3,6 +3,7 @@ using Catalog.Application;
 using Identity.Application;
 using Inquiries.Domain;
 using MediatR;
+using Moderation.Domain;
 using SharedKernel;
 
 namespace Inquiries.Application;
@@ -11,7 +12,8 @@ public sealed class CreateInquiryCommandHandler(
     IInquiryRepository inquiryRepository,
     IProductLookup productLookup,
     ISellerDirectory sellerDirectory,
-    IPlanEntitlements entitlements) : IRequestHandler<CreateInquiryCommand, Result<Guid>>
+    IPlanEntitlements entitlements,
+    IBlockList blockList) : IRequestHandler<CreateInquiryCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(CreateInquiryCommand request, CancellationToken ct)
     {
@@ -25,6 +27,8 @@ public sealed class CreateInquiryCommandHandler(
             return Result.Failure<Guid>("Inquiries can only be sent for wholesale listings.");
         if (product.OwnerId == request.SellerId)
             return Result.Failure<Guid>("You cannot inquire about your own listing.");
+        if (await blockList.IsBlockedBetweenAsync(request.SellerId, product.OwnerId, ct))
+            return Result.Forbidden<Guid>("You can't send inquiries to this account.");
 
         var seller = await sellerDirectory.GetByUserIdAsync(request.SellerId, ct);
 

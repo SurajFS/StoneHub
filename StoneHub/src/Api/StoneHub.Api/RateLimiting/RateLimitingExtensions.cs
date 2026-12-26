@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
 
@@ -13,18 +14,22 @@ public static class RateLimitingExtensions
         var settings = configuration.GetSection(RateLimitingSettings.SectionName).Get<RateLimitingSettings>()
             ?? new RateLimitingSettings();
 
+        services.Configure<RateLimitingSettings>(configuration.GetSection(RateLimitingSettings.SectionName));
+        services.AddSingleton<LoginAttemptLimiter>();
+
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(RateLimitPolicies.PaymentWebhook, context =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? UnknownClient,
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = settings.PaymentWebhook.PermitLimit,
-                        Window = TimeSpan.FromSeconds(settings.PaymentWebhook.WindowSeconds),
-                        QueueLimit = 0
-                    }));
+                    _ => settings.PaymentWebhook.ToLimiterOptions()));
+            options.AddPolicy(RateLimitPolicies.AccountDeletion, context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                        ?? context.Connection.RemoteIpAddress?.ToString()
+                        ?? UnknownClient,
+                    _ => settings.AccountDeletion.ToLimiterOptions()));
         });
 
         // Production sits behind Caddy on loopback, so without this every request's remote IP is

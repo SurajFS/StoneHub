@@ -55,9 +55,25 @@ table access).
 | Messaging | In-app poll-based chat (Buyer↔Seller, Seller↔Wholesaler) — *reinstated* | built |
 | Locations | Address reference data: countries, ISO states, districts, India Post PIN → locality lookup | built (B1) |
 | Requirement | Buyer requirements, seller quotations/offers | planned |
-| Trust | Reviews, ratings, seller verification, fake-listing reports | planned |
+| Trust | Reviews, ratings, seller verification | planned |
 | Admin | Cross-module moderation views | planned |
-| Billing (stub) | Interfaces only — subscriptions/featured listings wired in later | planned |
+| Billing | Free / Basic / Premium plans, Razorpay recurring payments, plan checks | built — **paused since 2026-12-24**, see below |
+| Advertising | Promoted (Sponsored) listings for Premium owners | built — **paused since 2026-12-24**, see below |
+| Notifications | Device tokens and push notifications for new chat messages | built |
+| Moderation | Reports about listings/users (admin queue, API only) and user blocks (`IBlockList`) | built |
+
+> **Subscriptions are paused** (payment KYC pending). `/api/v1/billing` and `/api/v1/advertising`
+> are commented out (404), and `UnrestrictedPlanEntitlements` lets every owner list, chat and answer
+> inquiries for free. The modules, tables, migrations and tests stay, so don't delete them as dead
+> code. Every spot to restore is marked `SUBSCRIPTIONS PAUSED`, including the smoke check in
+> `deploy/deploy.sh`. Steps: `../task.md` → "Resume here".
+
+> **Account deletion** (`POST /api/v1/auth/me/delete`) runs every module's `IUserDataEraser`, then
+> deletes the login last so a failed run can be retried. **A module that stores user data must
+> register an eraser**, and `StoneHub.Web/delete-account.html` + `privacy.html` must stay true.
+>
+> **Blocks work both ways:** anything that shows one user's content to another, or lets them make
+> contact, checks `IBlockList` (published from `Moderation.Domain` to avoid a project cycle).
 
 Each module = **Domain** (entities, VOs, events, repo interfaces) + **Application**
 (CQRS handlers, validators, DTOs, service interfaces) + **Infrastructure** (EF Core
@@ -112,7 +128,7 @@ dotnet ef database update       --project src/Modules/<Module>/<Module>.Infrastr
 - **Listing / Product** — a slab/material offered by a seller
 - **Requirement** — a buyer-posted need; sellers respond with **Quotations**
 - **Verification** — seller trust badge (Trust module)
-- **Featured listing** — a Billing-gated promotion (stubbed today)
+- **Sponsored listing** — a promoted listing, a Premium feature (Advertising module; paused)
 
 ---
 

@@ -7,4 +7,7 @@ public interface IStorageService
     bool IsConfigured { get; }
     Task<string> GeneratePresignedUploadUrlAsync(string key, string contentType, CancellationToken ct = default);
     string GetPublicUrl(string key);
+
+    // Succeeds when the object is already gone. Throws if the store refuses or can't be reached.
+    Task DeleteAsync(string key, CancellationToken ct = default);
 }

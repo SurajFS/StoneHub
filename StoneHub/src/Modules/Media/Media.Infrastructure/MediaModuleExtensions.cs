@@ -6,6 +6,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SharedKernel;
 using SharedKernel.Infrastructure;
 
 namespace Media.Infrastructure;
@@ -26,6 +27,7 @@ public static class MediaModuleExtensions
 
         services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
         services.AddSingleton<IStorageService, R2StorageService>();
+        services.AddScoped<IUserDataEraser, MediaUserDataEraser>();
 
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(IStorageService).Assembly));
         services.AddValidatorsFromAssembly(typeof(IStorageService).Assembly);

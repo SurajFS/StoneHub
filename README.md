@@ -38,6 +38,16 @@ restarts the service, and smoke-checks the public URL — rolling back automatic
 new build doesn't come up. Releases and the last 3 backups live in `/opt/stonehub-releases`;
 `/opt/stonehub/REVISION` holds the commit that's live.
 
-EF migrations are applied by the API on startup (currently because prod runs with
-`ASPNETCORE_ENVIRONMENT=Development`; see `Program.cs`). A rollback restores the previous
-binaries but does not revert migrations.
+EF migrations are applied by the API on startup when `Database__MigrateOnStartup=true`. If it's
+unset, they run only in Development (see `Program.cs`). A rollback restores the previous binaries
+but does not revert migrations.
+
+Prod still runs with `ASPNETCORE_ENVIRONMENT=Development`. To move it to Production, in this order:
+
+1. Deploy a build that has the setting, and leave the environment alone for that deploy.
+2. On the server, check where the connection string, `Jwt`, `R2` and `Admin` settings come from.
+   Anything only in `appsettings.Development.json` stops loading in Production, so move it to the
+   systemd unit or `appsettings.json` first.
+3. Set `Database__MigrateOnStartup=true` and `ASPNETCORE_ENVIRONMENT=Production` together in the
+   systemd unit, then run `systemctl daemon-reload` and restart.
+4. Check that `/api/v1/categories` answers 200 and `/openapi/v1.json` answers 404.

@@ -11,6 +11,7 @@ public interface ISubscriptionRepository
     Task<IReadOnlyList<Subscription>> GetDueForExpiryAsync(DateTimeOffset now, CancellationToken ct = default);
 
     void Add(Subscription subscription);
+    void Remove(Subscription subscription);
 
     Task SaveChangesAsync(CancellationToken ct = default);
 }

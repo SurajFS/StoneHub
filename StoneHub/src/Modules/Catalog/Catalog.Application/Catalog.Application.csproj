@@ -3,6 +3,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Billing\Billing.Application\Billing.Application.csproj" />
     <ProjectReference Include="..\Catalog.Domain\Catalog.Domain.csproj" />
+    <!-- Published contract only: Moderation's IBlockList. -->
+    <ProjectReference Include="..\..\Moderation\Moderation.Domain\Moderation.Domain.csproj" />
     <!-- Published contract only (ISellerDirectory) — never Identity.Infrastructure/Domain internals. -->
     <ProjectReference Include="..\..\Identity\Identity.Application\Identity.Application.csproj" />
     <!-- Published contract only: Identity's domain events (OwnerProfileChanged). -->

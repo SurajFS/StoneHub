@@ -19,5 +19,7 @@ public sealed class SubscriptionRepository(BillingDbContext dbContext) : ISubscr
 
     public void Add(Subscription subscription) => dbContext.Subscriptions.Add(subscription);
 
+    public void Remove(Subscription subscription) => dbContext.Subscriptions.Remove(subscription);
+
     public Task SaveChangesAsync(CancellationToken ct = default) => dbContext.SaveChangesAsync(ct);
 }

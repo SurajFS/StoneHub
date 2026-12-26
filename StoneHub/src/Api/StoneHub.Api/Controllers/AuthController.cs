@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Identity.Application.Account;
 using Identity.Application.Admin;
 using Identity.Application.Auth;
 using Identity.Application.Buyers;
@@ -9,6 +10,8 @@ using Identity.Domain;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using StoneHub.Api.RateLimiting;
 
 namespace StoneHub.Api.Controllers;
 
@@ -80,8 +83,15 @@ public sealed class AuthController(IMediator mediator, IConfiguration configurat
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginRequest request, CancellationToken ct)
+    public async Task<IActionResult> Login(
+        LoginRequest request, [FromServices] LoginAttemptLimiter attempts, CancellationToken ct)
     {
+        if (!attempts.TryAcquire(request.Email, HttpContext.Connection.RemoteIpAddress?.ToString()))
+            return Problem(
+                statusCode: StatusCodes.Status429TooManyRequests,
+                title: "Too many requests.",
+                detail: "Too many attempts. Try again in 15 minutes.");
+
         var result = await mediator.Send(new LoginCommand(request.Email, request.Password), ct);
         return result.ToActionResult();
     }
@@ -125,6 +135,16 @@ public sealed class AuthController(IMediator mediator, IConfiguration configurat
             ct);
 
         return result.ToActionResult();
+    }
+
+    // Permanent. POST rather than DELETE because it carries the password in its body.
+    [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.AccountDeletion)]
+    [HttpPost("me/delete")]
+    public async Task<IActionResult> DeleteMe(DeleteAccountRequest request, CancellationToken ct)
+    {
+        var result = await mediator.Send(new DeleteAccountCommand(CallerUserId, request.Password), ct);
+        return result.IsSuccess ? NoContent() : result.ToActionResult();
     }
 
     // One-off after the structured-address deploy: attaches an Address to legacy profiles whose
@@ -184,6 +204,8 @@ public sealed record UpdateProfileRequest(
     string? Phone,
     string? WhatsAppNumber,
     string? AvatarUrl);
+
+public sealed record DeleteAccountRequest(string Password);
 
 public sealed record LoginRequest(string Email, string Password);
 

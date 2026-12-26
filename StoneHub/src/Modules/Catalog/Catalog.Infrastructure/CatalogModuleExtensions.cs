@@ -6,6 +6,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SharedKernel;
 using SharedKernel.Infrastructure;
 
 namespace Catalog.Infrastructure;
@@ -27,6 +28,8 @@ public static class CatalogModuleExtensions
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICategoryQueryService, CategoryQueryService>();
         services.AddScoped<IProductLookup, ProductLookup>();
+        services.AddScoped<IListingModeration, ListingModeration>();
+        services.AddScoped<IUserDataEraser, CatalogUserDataEraser>();
         services.AddScoped<ISellerPromotionStatusRepository, SellerPromotionStatusRepository>();
 
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(IProductQueryService).Assembly));

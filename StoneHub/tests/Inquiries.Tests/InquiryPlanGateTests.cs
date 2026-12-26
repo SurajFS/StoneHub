@@ -67,7 +67,7 @@ public sealed class InquiryPlanGateTests
     }
 
     private Task<Result<Guid>> Create(FakeEntitlements entitlements) =>
-        new CreateInquiryCommandHandler(_store, _store, _store, entitlements)
+        new CreateInquiryCommandHandler(_store, _store, _store, entitlements, new FakeBlockList())
             .Handle(new CreateInquiryCommand(Seller, FakeInquiryStore.ListingId, 200m, "Need 200 sq ft"), CancellationToken.None);
 
     private sealed class FakeEntitlements(params Guid[] lockedUsers) : IPlanEntitlements
